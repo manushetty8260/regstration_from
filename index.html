@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sports Day Registration</title>
+		<style>
+			:root{--bg:#f7f9fc;--card:#fff;--accent:#0b78d1;--muted:#6b7280}
+			*{box-sizing:border-box}
+			body{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#111;margin:0;padding:24px}
+			.container{max-width:880px;margin:0 auto}
+			header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+			header h1{font-size:1.5rem;margin:0}
+			.card{background:var(--card);border-radius:10px;padding:20px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+			.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+			label{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
+			input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:0.95rem}
+			.full{grid-column:1/-1}
+			.events{display:flex;flex-wrap:wrap;gap:8px}
+			.events label{display:flex;align-items:center;gap:8px;font-weight:500}
+			.actions{display:flex;gap:12px;align-items:center;margin-top:12px}
+			button{background:var(--accent);color:#fff;padding:10px 16px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+			button[disabled]{opacity:.6;cursor:not-allowed}
+			.muted{color:var(--muted);font-size:0.95rem}
+			.success{background:#e6ffef;border:1px solid #b7f0d0;color:#064e2a;padding:12px;border-radius:8px;margin-top:12px}
+			.error{color:#b91c1c;font-size:0.92rem;margin-top:6px}
+			@media (max-width:720px){.grid{grid-template-columns:1fr}}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<h1>Sports Day — Registration Form</h1>
+				<div class="muted">Please fill in the details below. Fields marked * are required.</div>
+			</header>
+
+			<main class="card" role="main">
+				<form id="registrationForm" novalidate>
+					<div class="grid">
+						<div>
+							<label for="fullName">Full name *</label>
+							<input id="fullName" name="fullName" type="text" required placeholder="e.g., Alex Morgan" />
+						</div>
+
+						<div>
+							<label for="age">Age *</label>
+							<input id="age" name="age" type="number" min="4" max="120" required placeholder="e.g., 16" />
+						</div>
+
+						<div>
+							<label for="gender">Gender</label>
+							<select id="gender" name="gender">
+								<option value="">Prefer not to say</option>
+								<option>Female</option>
+								<option>Male</option>
+								<option>Non-binary</option>
+								<option>Other</option>
+							</select>
+						</div>
+
+						<div>
+							<label for="tshirt">T-shirt size</label>
+							<select id="tshirt" name="tshirt">
+								<option value="">Choose size</option>
+								<option>S</option>
+								<option>M</option>
+								<option>L</option>
+								<option>XL</option>
+							</select>
+						</div>
+
+						<div class="full">
+							<label for="email">Email *</label>
+							<input id="email" name="email" type="email" required placeholder="name@example.com" />
+						</div>
+
+						<div>
+							<label for="phone">Phone *</label>
+							<input id="phone" name="phone" type="tel" required placeholder="e.g., +1 555 555 5555" />
+						</div>
+
+						<div>
+							<label for="team">Team / House</label>
+							<input id="team" name="team" type="text" placeholder="e.g., Red House" />
+						</div>
+
+						<div class="full">
+							<label>Events to enter * (choose at least one)</label>
+							<div class="events" id="eventsList">
+								<label><input type="checkbox" name="events" value="100m"> 100m</label>
+								<label><input type="checkbox" name="events" value="200m"> 200m</label>
+								<label><input type="checkbox" name="events" value="400m"> 400m</label>
+								<label><input type="checkbox" name="events" value="long_jump"> Long jump</label>
+								<label><input type="checkbox" name="events" value="high_jump"> High jump</label>
+								<label><input type="checkbox" name="events" value="relay"> Relay</label>
+								<label><input type="checkbox" name="events" value="shot_put"> Shot put</label>
+							</div>
+							<div id="eventsError" class="error" aria-live="polite" style="display:none"></div>
+						</div>
+
+						<div class="full">
+							<label for="emergency">Emergency contact (name and phone) *</label>
+							<input id="emergency" name="emergency" type="text" required placeholder="e.g., Sam Morgan — +1 555 123 4567" />
+						</div>
+
+						<div class="full">
+							<label for="notes">Additional notes (medical conditions, accessibility needs)</label>
+							<textarea id="notes" name="notes" rows="3" placeholder="Optional"></textarea>
+						</div>
+
+						<div class="full">
+							<label><input id="consent" type="checkbox" required> I confirm the information is correct and I accept the event rules. *</label>
+						</div>
+					</div>
+
+					<div class="actions">
+						<button type="submit" id="submitBtn">Register</button>
+						<div class="muted">You will see a confirmation on success. This form doesn't send data to a server by default.</div>
+					</div>
+
+					<div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+						<button type="button" id="viewBtn" class="ghost">View Submissions</button>
+						<button type="button" id="exportBtn" class="ghost">Export CSV</button>
+						<button type="button" id="clearBtn" class="ghost">Clear All</button>
+						<div class="muted">Saved locally in your browser (localStorage).</div>
+					</div>
+
+					<div id="result" aria-live="polite"></div>
+
+					<section id="submissionsPanel" class="card" style="margin-top:16px;display:none">
+						<h2 style="margin-top:0;font-size:1.1rem">Stored registrations</h2>
+						<div id="submissionsContainer" class="muted">No submissions yet.</div>
+					</section>
+				</form>
+			</main>
+		</div>
+
+				<script>
+					(function(){
+						const STORAGE_KEY = 'sports_day_registrations';
+						const form = document.getElementById('registrationForm');
+						const eventsError = document.getElementById('eventsError');
+						const result = document.getElementById('result');
+						const submitBtn = document.getElementById('submitBtn');
+						const viewBtn = document.getElementById('viewBtn');
+						const exportBtn = document.getElementById('exportBtn');
+						const clearBtn = document.getElementById('clearBtn');
+						const submissionsPanel = document.getElementById('submissionsPanel');
+						const submissionsContainer = document.getElementById('submissionsContainer');
+
+						function atLeastOneEventChecked(){
+							const checkboxes = form.querySelectorAll('input[name="events"]');
+							for(const cb of checkboxes){ if(cb.checked) return true }
+							return false
+						}
+
+						function getStored(){
+							try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') } catch(e){ return [] }
+						}
+
+						function saveStored(arr){
+							localStorage.setItem(STORAGE_KEY, JSON.stringify(arr || []));
+						}
+
+						function renderSubmissions(){
+							const arr = getStored();
+							if(!arr.length){
+								submissionsContainer.innerHTML = '<div class="muted">No submissions yet.</div>';
+								return;
+							}
+
+							// Build simple table
+							let html = '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">';
+							html += '<thead><tr style="text-align:left;border-bottom:1px solid #e6e9ef"><th style="padding:6px">Name</th><th style="padding:6px">Age</th><th style="padding:6px">Email</th><th style="padding:6px">Phone</th><th style="padding:6px">Events</th><th style="padding:6px">Submitted</th></tr></thead>';
+							html += '<tbody>';
+							for(const item of arr){
+								html += '<tr style="border-bottom:1px solid #f1f5f9">';
+								html += '<td style="padding:6px">'+(item.fullName||'')+'</td>';
+								html += '<td style="padding:6px">'+(item.age||'')+'</td>';
+								html += '<td style="padding:6px">'+(item.email||'')+'</td>';
+								html += '<td style="padding:6px">'+(item.phone||'')+'</td>';
+								html += '<td style="padding:6px">'+(Array.isArray(item.events)?item.events.join(', '):'')+'</td>';
+								html += '<td style="padding:6px">'+(item.createdAt? new Date(item.createdAt).toLocaleString() : '')+'</td>';
+								html += '</tr>';
+							}
+							html += '</tbody></table></div>';
+							submissionsContainer.innerHTML = html;
+						}
+
+						function exportCSV(){
+							const arr = getStored();
+							if(!arr.length){ alert('No submissions to export.'); return; }
+							const headers = ['Full name','Age','Gender','T-shirt','Email','Phone','Team','Events','Emergency','Notes','SubmittedAt'];
+							const rows = [headers];
+							for(const it of arr){
+								rows.push([
+									it.fullName||'', it.age||'', it.gender||'', it.tshirt||'', it.email||'', it.phone||'', it.team||'', Array.isArray(it.events)?it.events.join('|'):'', it.emergency||'', (it.notes||'').replace(/\n/g,' '), it.createdAt||''
+								]);
+							}
+
+							function csvEscape(cell){
+								if(cell == null) return '';
+								const s = String(cell);
+								if(/[,"\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+								return s;
+							}
+
+							const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+							const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+							const url = URL.createObjectURL(blob);
+							const a = document.createElement('a');
+							a.href = url; a.download = 'registrations.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+						}
+
+						function clearAll(){
+							if(!confirm('Clear all saved registrations from this browser?')) return;
+							localStorage.removeItem(STORAGE_KEY);
+							renderSubmissions();
+							alert('All stored registrations cleared.');
+						}
+
+						form.addEventListener('submit', function(e){
+							e.preventDefault();
+							eventsError.style.display = 'none';
+							result.textContent = '';
+
+							// HTML5 built-in validation
+							if(!form.checkValidity()){
+								form.reportValidity();
+								return;
+							}
+
+							if(!atLeastOneEventChecked()){
+								eventsError.style.display = 'block';
+								eventsError.textContent = 'Please select at least one event.';
+								return;
+							}
+
+							// Disable button to prevent double submits
+							submitBtn.disabled = true;
+
+							// Collect form data into an object
+							const data = {};
+							const fd = new FormData(form);
+							for(const [key, value] of fd.entries()){
+								if(key === 'events'){
+									data.events = data.events || [];
+									data.events.push(value);
+								} else {
+									data[key] = value;
+								}
+							}
+
+							// Add timestamp and persist in localStorage
+							data.createdAt = new Date().toISOString();
+							const arr = getStored(); arr.push(data); saveStored(arr);
+
+							// Simulate successful submission
+							setTimeout(()=>{
+								submitBtn.disabled = false;
+								result.innerHTML = '<div class="success">Registration received! Saved locally. A confirmation would normally be sent to ' + (data.email || 'the provided email') + '.</div>';
+								console.log('Sports Day registration:', data);
+								form.reset();
+								if(submissionsPanel.style.display !== 'none') renderSubmissions();
+							}, 300);
+						});
+
+						viewBtn.addEventListener('click', function(){
+							if(submissionsPanel.style.display === 'none'){
+								submissionsPanel.style.display = 'block';
+								renderSubmissions();
+								viewBtn.textContent = 'Hide Submissions';
+							} else {
+								submissionsPanel.style.display = 'none';
+								viewBtn.textContent = 'View Submissions';
+							}
+						});
+
+						exportBtn.addEventListener('click', exportCSV);
+						clearBtn.addEventListener('click', clearAll);
+
+						// If page loads and there are entries, show a subtle count in the View button
+						(function updateCount(){
+							const n = getStored().length;
+							if(n) viewBtn.textContent = `View Submissions (${n})`;
+						})();
+
+					})();
+				</script>
+	</body>
+</html>
+
